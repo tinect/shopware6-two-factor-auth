@@ -58,7 +58,7 @@ class StorefrontTwoFactorAuthController extends StorefrontController
             return $this->redirectTo($request, 'frontend.account.home.page');
         }
 
-        $method = $this->methodResolver->resolve($customer->getId(), $context->getSalesChannelId());
+        $method = $this->methodResolver->resolve($customer->getId(), $context->getSalesChannelId(), $customer->getEmail());
         if ($method === null) {
             return $this->finishVerification($request, $context, false);
         }
@@ -109,7 +109,7 @@ class StorefrontTwoFactorAuthController extends StorefrontController
 
         $session = $request->getSession();
         if ($session->has(CustomerLoginSubscriber::SESSION_NAME)
-            && $this->methodResolver->resolve($customer->getId(), $context->getSalesChannelId()) === CustomerMethodResolver::METHOD_EMAIL
+            && $this->methodResolver->resolve($customer->getId(), $context->getSalesChannelId(), $customer->getEmail()) === CustomerMethodResolver::METHOD_EMAIL
         ) {
             $waitTime = $this->emailCodeService->getResendWaitTime($session, $customer->getId());
             if ($waitTime > 0) {

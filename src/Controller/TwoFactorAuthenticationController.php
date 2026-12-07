@@ -94,7 +94,13 @@ class TwoFactorAuthenticationController extends StorefrontController
             return new Response(status: Response::HTTP_NO_CONTENT);
         }
 
-        return $this->renderStorefront('@Storefront/storefront/page/account/profile/2fa/disable.html.twig');
+        $customer = $salesChannelContext->getCustomer();
+
+        return $this->renderStorefront('@Storefront/storefront/page/account/profile/2fa/disable.html.twig', [
+            'forced' => $customer === null
+                ? $this->configurationService->isStorefrontForced($salesChannelId)
+                : $this->methodResolver->isForced($customer->getId(), $salesChannelId, $customer->getEmail()),
+        ]);
     }
 
     #[Route(

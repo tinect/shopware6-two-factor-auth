@@ -51,7 +51,7 @@
                 "enable": "Codes per E-Mail verwenden",
                 "enabled": "Ab sofort erhalten Sie bei der Anmeldung einen Code per E-Mail.",
                 "active": "Ihr Account ist durch Codes per E-Mail gesichert.",
-                "forced": "Dieser Shop erfordert die Zwei-Faktor-Authentifizierung für alle Kunden.",
+                "forced": "Dieser Shop erfordert die Zwei-Faktor-Authentifizierung für Ihr Konto.",
                 "app-hint": "Eine Authenticator-App könnte sicherer sein, da sie nicht von Ihrem E-Mail-Postfach abhängt."
             },
             "trusted-devices": {

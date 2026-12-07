@@ -5,7 +5,7 @@
         {{ "tinect-2fa.account.disable.description"|trans|sw_sanitize }}
     </p>
 
-    {% if config('TinectTwoFactorAuth.config.storefrontForce') %}
+    {% if forced %}
         <p>{{ "tinect-2fa.account.disable.forced"|trans|sw_sanitize }}</p>
     {% endif %}
 
