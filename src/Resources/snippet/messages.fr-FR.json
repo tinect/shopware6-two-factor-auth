@@ -51,7 +51,7 @@
                 "enable": "Utiliser des codes par e-mail",
                 "enabled": "Désormais, vous recevrez un code par e-mail lors de la connexion.",
                 "active": "Votre compte est protégé par des codes envoyés par e-mail.",
-                "forced": "Cette boutique exige l'authentification à deux facteurs pour tous les clients.",
+                "forced": "Cette boutique exige l'authentification à deux facteurs pour votre compte.",
                 "app-hint": "Une application d'authentification pourrait être plus sûre, car elle ne dépend pas de votre boîte e-mail."
             },
             "trusted-devices": {

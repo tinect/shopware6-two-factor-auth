@@ -19,6 +19,7 @@ Adds an extra prompt to admin- or customer-accounts in your Shopware 6 website.
  - 'Google Authenticator' provider
  - Codes by e-mail for storefront customers
  - Enforce 2FA for storefront customers (falls back to codes by e-mail)
+ - Enforce 2FA only for customers with specific e-mail domains
  - Trusted devices: customers can skip the second factor on a browser for a configurable number of days, and see and
    revoke their trusted devices in their profile
  - Storefront customer 2FA
@@ -77,6 +78,11 @@ The customer detail page in the administration shows the active method and the n
 `customer:update` can remove the app and the e-mail choice there, for example after a customer lost their phone, and
 revoke all trusted devices. With enforcing turned on, the customer
 then gets codes by e-mail.
+
+To enforce 2FA only for some customers, for example employees or business partners, list their e-mail domains in
+"Enforce 2FA for e-mail domains", one per line or separated by commas. Customers whose e-mail address has exactly one of
+these domains are handled as if "Enforce 2FA for customers" was turned on; subdomains have to be listed separately.
+Like all options, the list can be set per sales channel.
 
 Enforcing only applies to the storefront. Store API logins ask for the authenticator app code, or for an e-mail code
 if the customer chose codes by e-mail.

@@ -121,7 +121,7 @@ readonly class CustomerLoginSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $method = $this->methodResolver->resolve($customer->getId(), $event->getSalesChannelContext()->getSalesChannelId());
+        $method = $this->methodResolver->resolve($customer->getId(), $event->getSalesChannelContext()->getSalesChannelId(), $customer->getEmail());
         if ($method === null || $this->trustedDeviceService->isTrusted($request, $customer->getId())) {
             return;
         }

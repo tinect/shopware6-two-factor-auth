@@ -51,7 +51,7 @@
                 "enable": "Use codes by e-mail",
                 "enabled": "From now on you will receive a code by e-mail when logging in.",
                 "active": "Your account is protected with codes sent by e-mail.",
-                "forced": "This shop requires two-factor authentication for all customers.",
+                "forced": "This shop requires two-factor authentication for your account.",
                 "app-hint": "An authenticator app could be more secure, because it does not depend on your e-mail inbox."
             },
             "trusted-devices": {

@@ -51,7 +51,7 @@
                 "enable": "Codes per e-mail gebruiken",
                 "enabled": "Vanaf nu ontvangt u bij het inloggen een code per e-mail.",
                 "active": "Uw account is beveiligd met codes per e-mail.",
-                "forced": "Deze shop vereist tweestapsverificatie voor alle klanten.",
+                "forced": "Deze shop vereist tweestapsverificatie voor uw account.",
                 "app-hint": "Een authenticator-app kan veiliger zijn, omdat deze niet afhankelijk is van uw mailbox."
             },
             "trusted-devices": {

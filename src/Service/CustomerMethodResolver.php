@@ -33,22 +33,24 @@ readonly class CustomerMethodResolver
             return null;
         }
 
-        $salesChannelId = $this->connection->fetchOne(
-            'SELECT LOWER(HEX(`sales_channel_id`)) FROM `customer` WHERE `id` = :id',
+        $customer = $this->connection->fetchAssociative(
+            'SELECT LOWER(HEX(`sales_channel_id`)) AS `salesChannelId`, `email` FROM `customer` WHERE `id` = :id',
             ['id' => Uuid::fromHexToBytes($customerId)]
         );
 
-        if (!\is_string($salesChannelId)) {
+        if (!\is_array($customer) || !\is_string($customer['salesChannelId'])) {
             return null;
         }
 
-        return $this->resolve($customerId, $salesChannelId);
+        return $this->resolve($customerId, $customer['salesChannelId'], \is_string($customer['email']) ? $customer['email'] : null);
     }
 
     /**
+     * @param string|null $customerEmail the customer's e-mail address, loaded when needed and not given
+     *
      * @return self::METHOD_*|null
      */
-    public function resolve(string $customerId, string $salesChannelId): ?string
+    public function resolve(string $customerId, string $salesChannelId, ?string $customerEmail = null): ?string
     {
         // The app keeps working even with storefront 2FA turned off, so nobody loses a factor they set up.
         if ($this->secretStorage->getCustomerSecret($customerId) !== null) {
@@ -60,11 +62,36 @@ readonly class CustomerMethodResolver
         }
 
         if ($this->secretStorage->hasCustomerEmail($customerId)
-            || $this->configurationService->isStorefrontForced($salesChannelId)
+            || $this->isForced($customerId, $salesChannelId, $customerEmail)
         ) {
             return self::METHOD_EMAIL;
         }
 
         return null;
+    }
+
+    /**
+     * Whether the customer gets e-mail codes without choosing them: for all customers or for their e-mail domain.
+     */
+    public function isForced(string $customerId, string $salesChannelId, ?string $customerEmail = null): bool
+    {
+        if ($this->configurationService->isStorefrontForced($salesChannelId)) {
+            return true;
+        }
+
+        if ($this->configurationService->getStorefrontForceDomains($salesChannelId) === []) {
+            return false;
+        }
+
+        if ($customerEmail === null && Uuid::isValid($customerId)) {
+            $email = $this->connection->fetchOne(
+                'SELECT `email` FROM `customer` WHERE `id` = :id',
+                ['id' => Uuid::fromHexToBytes($customerId)]
+            );
+            $customerEmail = \is_string($email) ? $email : null;
+        }
+
+        return $customerEmail !== null
+            && $this->configurationService->isStorefrontForcedForEmail($customerEmail, $salesChannelId);
     }
 }

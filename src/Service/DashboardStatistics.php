@@ -24,7 +24,8 @@ readonly class DashboardStatistics
 
     /**
      * Customers are counted by the method that applies to their login, see CustomerMethodResolver:
-     * the app wins over e-mail, chosen e-mail codes need storefront 2FA turned on, enforced ones also the enforce option.
+     * the app wins over e-mail, chosen e-mail codes need storefront 2FA turned on, enforced ones also the enforce option
+     * or an e-mail address with one of the enforced domains.
      * Only customers who can log in count: no guests, no inactive customers, no unconfirmed double opt-in registrations.
      *
      * @return array{customers: int, totp: int, email: int, enforced: int, users: int, usersWithTotp: int}
@@ -35,6 +36,9 @@ readonly class DashboardStatistics
 
         $enabled = [];
         $enforced = [];
+        $enforcedDomainConditions = [];
+        $enforcedDomainParams = [];
+        $enforcedDomainTypes = [];
         foreach ($salesChannelIds as $id) {
             if (!$this->configurationService->isStorefrontEnabled($id)) {
                 continue;
@@ -43,7 +47,28 @@ readonly class DashboardStatistics
             $enabled[] = Uuid::fromHexToBytes($id);
             if ($this->configurationService->isStorefrontForced($id)) {
                 $enforced[] = Uuid::fromHexToBytes($id);
+
+                continue;
             }
+
+            $domains = $this->configurationService->getStorefrontForceDomains($id);
+            if ($domains === []) {
+                continue;
+            }
+
+            $index = \count($enforcedDomainConditions);
+            $enforcedDomainConditions[] = \sprintf(
+                '(`customer`.`sales_channel_id` = :enforcedDomainSalesChannel%1$d AND LOWER(SUBSTRING_INDEX(`customer`.`email`, \'@\', -1)) IN (:enforcedDomains%1$d))',
+                $index
+            );
+            $enforcedDomainParams['enforcedDomainSalesChannel' . $index] = Uuid::fromHexToBytes($id);
+            $enforcedDomainParams['enforcedDomains' . $index] = $domains;
+            $enforcedDomainTypes['enforcedDomains' . $index] = ArrayParameterType::STRING;
+        }
+
+        $enforcedCondition = '`customer`.`sales_channel_id` IN (:enforced)';
+        if ($enforcedDomainConditions !== []) {
+            $enforcedCondition = '(' . $enforcedCondition . ' OR ' . implode(' OR ', $enforcedDomainConditions) . ')';
         }
 
         $row = $this->connection->fetchAssociative(
@@ -52,7 +77,7 @@ readonly class DashboardStatistics
                     COUNT(CASE WHEN `secret`.`customer_id` IS NULL AND `email`.`customer_id` IS NOT NULL
                         AND `customer`.`sales_channel_id` IN (:enabled) THEN 1 END) AS `email`,
                     COUNT(CASE WHEN `secret`.`customer_id` IS NULL AND `email`.`customer_id` IS NULL
-                        AND `customer`.`sales_channel_id` IN (:enforced) THEN 1 END) AS `enforced`
+                        AND ' . $enforcedCondition . ' THEN 1 END) AS `enforced`
              FROM `customer`
              LEFT JOIN `rl_2fa_customer_secret` `secret` ON `secret`.`customer_id` = `customer`.`id`
              LEFT JOIN `rl_2fa_customer_email` `email` ON `email`.`customer_id` = `customer`.`id`
@@ -65,11 +90,13 @@ readonly class DashboardStatistics
                 'salesChannelIds' => array_map(Uuid::fromHexToBytes(...), $salesChannelIds) ?: [Uuid::randomBytes()],
                 'enabled' => $enabled ?: [Uuid::randomBytes()],
                 'enforced' => $enforced ?: [Uuid::randomBytes()],
+                ...$enforcedDomainParams,
             ],
             [
                 'salesChannelIds' => ArrayParameterType::BINARY,
                 'enabled' => ArrayParameterType::BINARY,
                 'enforced' => ArrayParameterType::BINARY,
+                ...$enforcedDomainTypes,
             ]
         ) ?: [];
 

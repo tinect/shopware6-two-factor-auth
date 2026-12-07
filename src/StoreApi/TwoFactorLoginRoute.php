@@ -80,7 +80,7 @@ class TwoFactorLoginRoute extends AbstractLoginRoute
 
         $customer = $this->accountService->getCustomerByLogin($email, (string) $data->get('password'), $context);
 
-        $method = $this->methodResolver->resolve($customer->getId(), $context->getSalesChannelId());
+        $method = $this->methodResolver->resolve($customer->getId(), $context->getSalesChannelId(), $customer->getEmail());
 
         // Enforced e-mail codes stay a storefront feature: existing Store API clients don't know the extra step.
         if ($method === CustomerMethodResolver::METHOD_EMAIL && !$this->secretStorage->hasCustomerEmail($customer->getId())) {

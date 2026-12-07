@@ -32,13 +32,16 @@ readonly class AccountProfilePageSubscriber implements EventSubscriberInterface
     {
         $context = $event->getSalesChannelContext();
         $customer = $context->getCustomer();
-        $method = $customer === null ? null : $this->methodResolver->resolve($customer->getId(), $context->getSalesChannelId());
+        $salesChannelId = $context->getSalesChannelId();
+        $method = $customer === null ? null : $this->methodResolver->resolve($customer->getId(), $salesChannelId, $customer->getEmail());
 
         $event->getPage()->addArrayExtension('tinect2fa', [
             'enabled' => $method !== null,
             'method' => $method,
-            'forced' => $this->configurationService->isStorefrontForced($context->getSalesChannelId()),
-            'trustedDeviceDays' => $this->configurationService->getStorefrontTrustedDeviceDays($context->getSalesChannelId()),
+            'forced' => $customer === null
+                ? $this->configurationService->isStorefrontForced($salesChannelId)
+                : $this->methodResolver->isForced($customer->getId(), $salesChannelId, $customer->getEmail()),
+            'trustedDeviceDays' => $this->configurationService->getStorefrontTrustedDeviceDays($salesChannelId),
             'trustedDevices' => $customer === null ? [] : $this->trustedDeviceService->getDevices($customer->getId(), $event->getRequest()),
         ]);
     }

@@ -38,6 +38,14 @@
             <defaultValue>false</defaultValue>
         </input-field>
 
+        <input-field type="textarea">
+            <name>storefrontForceDomains</name>
+            <label>Enforce 2FA for e-mail domains</label>
+            <label lang="de-DE">2FA für E-Mail-Domains erzwingen</label>
+            <helpText>One domain per line or separated by commas, e.g. example.com. Customers whose e-mail address has exactly one of these domains are treated as if "Enforce 2FA for customers" was turned on. Subdomains have to be listed separately.</helpText>
+            <helpText lang="de-DE">Eine Domain pro Zeile oder durch Kommas getrennt, z. B. example.com. Für Kunden, deren E-Mail-Adresse genau eine dieser Domains hat, gilt "2FA für Kunden erzwingen". Subdomains müssen einzeln eingetragen werden.</helpText>
+        </input-field>
+
         <input-field type="int">
             <name>storefrontTrustedDeviceDays</name>
             <label>Trust device for days</label>

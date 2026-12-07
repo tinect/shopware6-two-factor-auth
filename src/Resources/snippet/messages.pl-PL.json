@@ -51,7 +51,7 @@
                 "enable": "Używaj kodów wysyłanych e-mailem",
                 "enabled": "Od teraz przy logowaniu otrzymasz kod e-mailem.",
                 "active": "Twoje konto jest chronione kodami wysyłanymi e-mailem.",
-                "forced": "Ten sklep wymaga uwierzytelniania dwuskładnikowego dla wszystkich klientów.",
+                "forced": "Ten sklep wymaga uwierzytelniania dwuskładnikowego dla Twojego konta.",
                 "app-hint": "Aplikacja uwierzytelniająca może być bezpieczniejsza, ponieważ nie zależy od Twojej skrzynki e-mail."
             },
             "trusted-devices": {
