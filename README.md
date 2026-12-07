@@ -19,7 +19,8 @@ Adds an extra prompt to admin- or customer-accounts in your Shopware 6 website.
  - 'Google Authenticator' provider
  - Codes by e-mail for storefront customers
  - Enforce 2FA for storefront customers (falls back to codes by e-mail)
- - Trusted devices: customers can skip the second factor on a browser for a configurable number of days
+ - Trusted devices: customers can skip the second factor on a browser for a configurable number of days, and see and
+   revoke their trusted devices in their profile
  - Storefront customer 2FA
  - Dashboard widgets for [Frosh Admin Dashboard](https://github.com/FriendsOfShopware/FroshAdminDashboard) (optional,
    group "Two-factor authentication", requires the `customer.viewer` privilege), each filterable by sales channel:
@@ -67,14 +68,20 @@ A code is valid for 10 minutes and for 5 attempts. Mails per customer are thrott
 rate limiter. Accounts created through registration are logged in without a code.
 
 Customers can tick "Trust this device" on the verification page to skip the second factor on that browser for the
-number of days set in the plugin configuration (0 turns the option off). Changing the password ends the trust on all
-devices.
+number of days set in the plugin configuration (0 turns the option off). The browser gets a cookie with a random token,
+only its hash is stored with the customer. Customers see their trusted devices with browser, operating system and last
+use in their profile and can remove single devices or all of them. Changing the password, turning 2FA off or switching
+the method ends the trust on all devices. Expired devices are removed whenever a device is trusted.
 
-The customer detail page in the administration shows the active method. Admins with `customer:update` can remove the
-app and the e-mail choice there, for example after a customer lost their phone. With enforcing turned on, the customer
+The customer detail page in the administration shows the active method and the number of trusted devices. Admins with
+`customer:update` can remove the app and the e-mail choice there, for example after a customer lost their phone, and
+revoke all trusted devices. With enforcing turned on, the customer
 then gets codes by e-mail.
 
-Codes by e-mail and enforcing only apply to the storefront. Store API logins only ask for the authenticator app code.
+Enforcing only applies to the storefront. Store API logins ask for the authenticator app code, or for an e-mail code
+if the customer chose codes by e-mail.
+
+Every app code is accepted only once, also within its 30 second window.
 
 ## Store API
 
@@ -87,6 +94,19 @@ POST /store-api/account/login
 
 Without it the request fails with a `401` and the error code `TINECT_2FA__OTP_REQUIRED`, so the frontend knows to ask for
 the code and send the login again. A wrong code returns `TINECT_2FA__OTP_INVALID`.
+
+Customers who chose codes by e-mail log in in two steps. The first login, without a code, sends the code by e-mail and
+fails with a `401`, the error code `TINECT_2FA__EMAIL_CODE_REQUIRED` and a challenge in `meta.parameters.challenge`.
+Send the login again with the code and that challenge:
+
+```
+POST /store-api/account/login
+{"email": "customer@example.com", "password": "...", "tinect2faOtp": "123456", "tinect2faChallenge": "..."}
+```
+
+A challenge is valid for 10 minutes and for 5 attempts. A login without code or challenge sends a new code and
+replaces the old challenge; sending too many codes returns core's `CHECKOUT__CUSTOMER_AUTH_THROTTLED`. If the mail
+can't be sent, the login fails with `503` and `TINECT_2FA__EMAIL_CODE_NOT_SENT`.
 
 ## Updating from 8.0 or older
 

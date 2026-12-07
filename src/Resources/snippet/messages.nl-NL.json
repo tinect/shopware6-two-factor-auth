@@ -42,7 +42,9 @@
                 "no-customer": "Klant niet gevonden in sessie.",
                 "incorrect-password": "Het verstrekte wachtwoord was verkeerd. Twee-factorenauthenticatie is niet uitgeschakeld.",
                 "empty-input": "Geheim of code was leeg.",
-                "incorrect-code": "De verstrekte code was niet correct."
+                "incorrect-code": "De verstrekte code was niet correct.",
+                "already-enabled": "Tweestapsverificatie met een app is al actief. Schakel deze eerst uit om een nieuwe app in te stellen.",
+                "incorrect-password-setup": "Het opgegeven wachtwoord is onjuist. De app is niet ingesteld."
             },
             "app-forced": "Deze shop vereist tweestapsverificatie. Als u de app uitschakelt, ontvangt u de codes per e-mail.",
             "email": {
@@ -51,6 +53,19 @@
                 "active": "Uw account is beveiligd met codes per e-mail.",
                 "forced": "Deze shop vereist tweestapsverificatie voor alle klanten.",
                 "app-hint": "Een authenticator-app kan veiliger zijn, omdat deze niet afhankelijk is van uw mailbox."
+            },
+            "trusted-devices": {
+                "title": "Vertrouwde apparaten",
+                "description": "Op deze apparaten hoeft u bij het inloggen geen code in te voeren. Verwijder apparaten die u niet herkent of niet meer gebruikt, en wijzig uw wachtwoord als u een onbekend apparaat ziet.",
+                "empty": "U vertrouwt momenteel geen enkel apparaat. Bij het inloggen kunt u ervoor kiezen een apparaat te vertrouwen.",
+                "browser-on-os": "%browser% op %os%",
+                "unknown": "Onbekend apparaat",
+                "current": "Dit apparaat",
+                "details": "Vertrouwd sinds %createdAt% · laatst gebruikt %lastUsedAt% · geldig tot %expiresAt%",
+                "remove": "Verwijderen",
+                "remove-all": "Alle apparaten verwijderen",
+                "removed": "Het apparaat is verwijderd. Bij de volgende keer inloggen daarop is weer een code nodig.",
+                "removed-all": "Alle apparaten zijn verwijderd. Bij de volgende keer inloggen is op elk apparaat weer een code nodig."
             }
         }
     }
