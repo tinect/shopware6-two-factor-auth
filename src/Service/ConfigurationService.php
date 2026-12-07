@@ -73,6 +73,16 @@ readonly class ConfigurationService
         return array_values($domains);
     }
 
+    public function getStorefrontTrustedDeviceDays(?string $salesChannelId = null): int
+    {
+        return max(0, $this->systemConfig->getInt(self::CONFIGURATION_KEY . 'storefrontTrustedDeviceDays', $salesChannelId));
+    }
+
+    public function getStorefrontCompany(?string $salesChannelId = null): string
+    {
+        return $this->systemConfig->getString(self::CONFIGURATION_KEY . 'storefrontCompany', $salesChannelId);
+    }
+
     private static function normalizeDomain(string $domain): string
     {
         $domain = rtrim(ltrim(trim($domain), '@'), '.');
@@ -89,15 +99,5 @@ readonly class ConfigurationService
         }
 
         return strtolower($domain);
-    }
-
-    public function getStorefrontTrustedDeviceDays(?string $salesChannelId = null): int
-    {
-        return max(0, $this->systemConfig->getInt(self::CONFIGURATION_KEY . 'storefrontTrustedDeviceDays', $salesChannelId));
-    }
-
-    public function getStorefrontCompany(?string $salesChannelId = null): string
-    {
-        return $this->systemConfig->getString(self::CONFIGURATION_KEY . 'storefrontCompany', $salesChannelId);
     }
 }
