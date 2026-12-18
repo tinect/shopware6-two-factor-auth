@@ -1,6 +1,6 @@
 {
     "name": "tinect/shopware6-two-factor-auth",
-    "description": "Two Factor Authentication plugin",
+    "description": "Two-factor authentication for administration users",
     "type": "shopware-platform-plugin",
     "license": "MIT",
     "homepage": "https://github.com/tinect/shopware6-two-factor-auth",
@@ -8,7 +8,7 @@
         "issues": "https://github.com/tinect/shopware6-two-factor-auth/issues",
         "source": "https://github.com/tinect/shopware6-two-factor-auth"
     },
-    "version": "8.4.1",
+    "version": "9.0.0",
     "autoload": {
         "psr-4": {
             "Tinect\\TwoFactorAuth\\": "src/"
@@ -18,12 +18,12 @@
         "shopware-plugin-class": "Tinect\\TwoFactorAuth\\TinectTwoFactorAuth",
         "plugin-icon": "src/Resources/config/plugin.png",
         "label": {
-            "de-DE": "Two Factor Authentication plugin",
-            "en-GB": "Two Factor Authentication plugin"
+            "de-DE": "Zwei-Faktor-Authentifizierung für die Administration",
+            "en-GB": "Two-factor authentication for the administration"
         },
         "description": {
-            "de-DE": "Add extra security to your Shopware 6 shop by enabling Two Factor Authentication. Adds an extra prompt to admin- or customer-accounts in your Shopware 6 website.",
-            "en-GB": "Add extra security to your Shopware 6 shop by enabling Two Factor Authentication. Adds an extra prompt to admin- or customer-accounts in your Shopware 6 website."
+            "de-DE": "Schützt Administrations-Benutzer mit einer Authenticator-App (TOTP). Die 2FA für Kunden steckt ab 9.0 im Plugin „Kunden-Login: Passkeys, Social Login & 2FA“.",
+            "en-GB": "Protects administration users with an authenticator app (TOTP). From 9.0 on, the 2FA for customers is part of the plugin \"Customer login: passkeys, social login & 2FA\"."
         },
         "manufacturerLink": {
             "de-DE": "https://github.com/tinect/shopware6-two-factor-auth",
@@ -37,7 +37,6 @@
     "require": {
         "shopware/core": "~6.7.2",
         "shopware/administration": "~6.7.2",
-        "shopware/storefront": "~6.7.2",
         "pragmarx/google2fa": "^9.1",
         "bacon/bacon-qr-code": "^3.1"
     },

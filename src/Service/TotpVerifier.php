@@ -19,13 +19,6 @@ readonly class TotpVerifier
     ) {
     }
 
-    public function verifyCustomer(string $customerId, string $code): bool
-    {
-        $timestep = $this->getTimestep($this->secretStorage->getCustomerSecret($customerId), $code);
-
-        return $timestep !== null && $this->secretStorage->useCustomerTimestep($customerId, $timestep);
-    }
-
     public function verifyUser(string $userId, string $code): bool
     {
         $timestep = $this->getTimestep($this->secretStorage->getUserSecret($userId), $code);

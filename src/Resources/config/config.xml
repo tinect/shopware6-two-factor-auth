@@ -4,56 +4,15 @@
 
     <card>
         <title>Administration 2FA</title>
+        <title lang="de-DE">2FA für die Administration</title>
 
         <input-field>
             <name>administrationCompany</name>
             <label>Company name</label>
+            <label lang="de-DE">Firmenname</label>
             <helpText>Company name for QR code in 2FA app</helpText>
+            <helpText lang="de-DE">Firmenname für den QR-Code in der 2FA-App</helpText>
             <defaultValue>Shopware Administration</defaultValue>
-        </input-field>
-    </card>
-
-    <card>
-        <title>Storefront 2FA</title>
-
-        <input-field type="bool">
-            <name>storefrontEnabled</name>
-            <label>Enable 2FA for Storefront</label>
-            <defaultValue>true</defaultValue>
-        </input-field>
-
-        <input-field>
-            <name>storefrontCompany</name>
-            <label>Company name</label>
-            <helpText>Company name for QR code in 2FA app</helpText>
-            <defaultValue>Webshop</defaultValue>
-        </input-field>
-
-        <input-field type="bool">
-            <name>storefrontForce</name>
-            <label>Enforce 2FA for customers</label>
-            <label lang="de-DE">2FA für Kunden erzwingen</label>
-            <helpText>Customers without an authenticator app or e-mail codes set up get a code by e-mail on every login. Store API logins are not affected.</helpText>
-            <helpText lang="de-DE">Kunden ohne eingerichtete App oder E-Mail-Codes erhalten bei jeder Anmeldung einen Code per E-Mail. Anmeldungen über die Store API sind nicht betroffen.</helpText>
-            <defaultValue>false</defaultValue>
-        </input-field>
-
-        <input-field type="textarea">
-            <name>storefrontForceDomains</name>
-            <label>Enforce 2FA for e-mail domains</label>
-            <label lang="de-DE">2FA für E-Mail-Domains erzwingen</label>
-            <helpText>One domain per line or separated by commas, e.g. example.com. Customers whose e-mail address has exactly one of these domains are treated as if "Enforce 2FA for customers" was turned on. Subdomains have to be listed separately.</helpText>
-            <helpText lang="de-DE">Eine Domain pro Zeile oder durch Kommas getrennt, z. B. example.com. Für Kunden, deren E-Mail-Adresse genau eine dieser Domains hat, gilt "2FA für Kunden erzwingen". Subdomains müssen einzeln eingetragen werden.</helpText>
-        </input-field>
-
-        <input-field type="int">
-            <name>storefrontTrustedDeviceDays</name>
-            <label>Trust device for days</label>
-            <label lang="de-DE">Gerät vertrauen für Tage</label>
-            <helpText>Customers can skip the second factor on this device for the given number of days. 0 disables the option. Changing the password, turning 2FA off or switching the method ends the trust.</helpText>
-            <helpText lang="de-DE">Kunden können den zweiten Faktor auf diesem Gerät für die angegebene Anzahl Tage überspringen. 0 deaktiviert die Option. Passwortänderung, Deaktivieren der 2FA oder Wechsel der Methode beenden das Vertrauen.</helpText>
-            <min>0</min>
-            <defaultValue>30</defaultValue>
         </input-field>
     </card>
 </config>

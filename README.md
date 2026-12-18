@@ -1,4 +1,4 @@
-# Two Factor Authentication for Shopware 6
+# Two-factor authentication for the Shopware 6 administration
 [![Latest Stable Version](https://poser.pugx.org/tinect/shopware6-two-factor-auth/v)](//packagist.org/packages/tinect/shopware6-two-factor-auth)
 [![Total Downloads](https://poser.pugx.org/tinect/shopware6-two-factor-auth/downloads)](//packagist.org/packages/tinect/shopware6-two-factor-auth)
 [![License](https://poser.pugx.org/tinect/shopware6-two-factor-auth/license)](//packagist.org/packages/tinect/shopware6-two-factor-auth)
@@ -11,36 +11,23 @@
 > The original repository seems no longer maintained, so this fork continues development under the
 > package name `tinect/shopware6-two-factor-auth`.
 
-Add extra security to your Shopware 6 shop by enabling Two Factor Authentication.
+Add extra security to the administration of your Shopware 6 shop: administration users confirm their login with a
+code from an authenticator app.
 
-Adds an extra prompt to admin- or customer-accounts in your Shopware 6 website.
+> **2FA for customers moved**
+> From 9.0 on, this plugin only protects administration users. The 2FA for customers (storefront and Store API, codes
+> by e-mail, trusted devices, dashboard widgets) is part of
+> [Customer login: passkeys, social login & 2FA](https://github.com/tinect/TinectStorefrontLoginMethods)
+> (`tinect/storefront-login-methods`), together with passkeys and social login. See
+> [Updating from 8.x to 9.0](#updating-from-8x-to-90).
 
 ## Features
- - 'Google Authenticator' provider
- - Codes by e-mail for storefront customers
- - Enforce 2FA for storefront customers (falls back to codes by e-mail)
- - Enforce 2FA only for customers with specific e-mail domains
- - Trusted devices: customers can skip the second factor on a browser for a configurable number of days, and see and
-   revoke their trusted devices in their profile
- - Storefront customer 2FA
- - Dashboard widgets for [Frosh Admin Dashboard](https://github.com/FriendsOfShopware/FroshAdminDashboard) (optional,
-   group "Two-factor authentication", requires the `customer.viewer` privilege), each filterable by sales channel:
-   - 2FA usage: protected customers and their share of all customers who can log in (active, no guests, double opt-in
-     confirmed), split into app, chosen and enforced e-mail codes, plus administration users with an app
-   - 2FA activations: chart of apps set up and e-mail codes chosen per day for the last 7 to 360 days
-   - Recently activated 2FA: the latest activations with their customers and method
- - Admin user 2FA
- - Local QR code generation
- - Fully localized:
-   - English
-   - German
-   - French
-   - Dutch
-   - Polish
- 
-## Providers
  - Authenticator apps (TOTP), for example Google Authenticator, Microsoft Authenticator, Authy, Bitwarden, ...
- - Codes by e-mail (storefront customers only)
+ - 2FA for administration users, set up in the user profile or by admins in the user detail
+ - Also asked for API logins of administration users with a password (`tinect_2fa_otp`)
+ - Every code is accepted only once, also within its 30 second window
+ - Local QR code generation
+ - Fully localized: English, German, French, Dutch, Polish
 
 ## Installation guide
 
@@ -58,61 +45,25 @@ bin/console plugin:install --activate TinectTwoFactorAuth
 bin/build-js.sh
 ```
 
-## Codes by e-mail
+## Updating from 8.x to 9.0
 
-Customers can choose codes by e-mail instead of an authenticator app in their profile. With "Enforce 2FA for customers"
-turned on, every customer without an app gets a code by e-mail on login. The mail uses the template type
-"Two-factor authentication: login code" (`tinect_2fa_email_code`), which can be edited in the administration
-under Settings > Email templates. It gets the variables `customer`, `code`, `expiresInMinutes` and `salesChannel`.
+9.0 removes everything for customers. Customers with 2FA set up are no longer asked for a code until the customer 2FA
+is active again in the new plugin:
 
-A code is valid for 10 minutes and for 5 attempts. Mails per customer are throttled with Shopware's `reset_password`
-rate limiter. Accounts created through registration are logged in without a code.
+1. Install [Customer login: passkeys, social login & 2FA](https://github.com/tinect/TinectStorefrontLoginMethods)
+   (`composer require tinect/storefront-login-methods`) together with this update.
+2. Activate it. It copies the customers' authenticator apps, e-mail code choices, trusted devices, the e-mail code
+   mail template and the storefront configuration (`TinectTwoFactorAuth.config.storefront*`) once. Nothing of this
+   plugin is changed by the copy.
+3. Keep this plugin for administration users. If nobody uses it there, it can be uninstalled.
 
-Customers can tick "Trust this device" on the verification page to skip the second factor on that browser for the
-number of days set in the plugin configuration (0 turns the option off). The browser gets a cookie with a random token,
-only its hash is stored with the customer. Customers see their trusted devices with browser, operating system and last
-use in their profile and can remove single devices or all of them. Changing the password, turning 2FA off or switching
-the method ends the trust on all devices. Expired devices are removed whenever a device is trusted.
+The new plugin can not be activated while 8.x is active, the two would both ask customers for a code.
 
-The customer detail page in the administration shows the active method and the number of trusted devices. Admins with
-`customer:update` can remove the app and the e-mail choice there, for example after a customer lost their phone, and
-revoke all trusted devices. With enforcing turned on, the customer
-then gets codes by e-mail.
+The customer data of 8.x (`rl_2fa_customer_*`, `rl_2fa_trusted_device`, mail template type `tinect_2fa_email_code`)
+stays in the database. Uninstalling this plugin without keeping its data removes it only if the new plugin copied it
+before, or if it is empty, so it can not get lost before the switch.
 
-To enforce 2FA only for some customers, for example employees or business partners, list their e-mail domains in
-"Enforce 2FA for e-mail domains", one per line or separated by commas. Customers whose e-mail address has exactly one of
-these domains are handled as if "Enforce 2FA for customers" was turned on; subdomains have to be listed separately.
-Like all options, the list can be set per sales channel.
-
-Enforcing only applies to the storefront. Store API logins ask for the authenticator app code, or for an e-mail code
-if the customer chose codes by e-mail.
-
-Every app code is accepted only once, also within its 30 second window.
-
-## Store API
-
-Customers with 2FA enabled have to send their one-time password with the login request as `tinect2faOtp`:
-
-```
-POST /store-api/account/login
-{"email": "customer@example.com", "password": "...", "tinect2faOtp": "123456"}
-```
-
-Without it the request fails with a `401` and the error code `TINECT_2FA__OTP_REQUIRED`, so the frontend knows to ask for
-the code and send the login again. A wrong code returns `TINECT_2FA__OTP_INVALID`.
-
-Customers who chose codes by e-mail log in in two steps. The first login, without a code, sends the code by e-mail and
-fails with a `401`, the error code `TINECT_2FA__EMAIL_CODE_REQUIRED` and a challenge in `meta.parameters.challenge`.
-Send the login again with the code and that challenge:
-
-```
-POST /store-api/account/login
-{"email": "customer@example.com", "password": "...", "tinect2faOtp": "123456", "tinect2faChallenge": "..."}
-```
-
-A challenge is valid for 10 minutes and for 5 attempts. A login without code or challenge sends a new code and
-replaces the old challenge; sending too many codes returns core's `CHECKOUT__CUSTOMER_AUTH_THROTTLED`. If the mail
-can't be sent, the login fails with `503` and `TINECT_2FA__EMAIL_CODE_NOT_SENT`.
+Without the new plugin, the customer 2FA is gone after the update. Stay on 8.x if you need it and can not switch.
 
 ## Updating from 8.0 or older
 
@@ -127,7 +78,10 @@ Keep in mind that 2FA authentication will not work in the development Administra
 The plugin technical name changed from `RuneLaenenTwoFactorAuth` to `TinectTwoFactorAuth`.
 Existing 2FA secrets (the `rl_2fa_secret` custom field, or the `rl_2fa_customer_secret` /
 `rl_2fa_user_secret` tables of newer versions) are kept as-is, so users do not have to
-re-register their authenticator apps. The plugin configuration
+re-register their authenticator apps. Secrets of customers are moved from the custom field to `rl_2fa_customer_secret`
+on installing; to keep them, install this plugin first and then activate
+[Customer login: passkeys, social login & 2FA](https://github.com/tinect/TinectStorefrontLoginMethods), which copies
+them from there. The plugin configuration
 (`RuneLaenenTwoFactorAuth.config.*` vs. `TinectTwoFactorAuth.config.*`) is *not* migrated
 and has to be set again after switching.
 
