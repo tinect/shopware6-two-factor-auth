@@ -18,12 +18,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Tinect\TwoFactorAuth\Service\ConfigurationService;
-use Tinect\TwoFactorAuth\Service\CustomerMethodResolver;
 use Tinect\TwoFactorAuth\Service\QrCodeService;
 use Tinect\TwoFactorAuth\Service\SecretStorage;
 use Tinect\TwoFactorAuth\Service\TimebasedOneTimePasswordServiceInterface;
 use Tinect\TwoFactorAuth\Service\TotpVerifier;
-use Tinect\TwoFactorAuth\Service\TrustedDeviceService;
 use Tinect\TwoFactorAuth\Service\UserVerificationTicketService;
 
 #[AutoconfigureTag(name: 'controller.service_arguments')]
@@ -38,9 +36,7 @@ class TwoFactorAuthenticationApiController extends AbstractController
         private readonly UserVerificationTicketService $ticketService,
         private readonly SecretStorage $secretStorage,
         private readonly SsoService $ssoService,
-        private readonly CustomerMethodResolver $customerMethodResolver,
         private readonly TotpVerifier $totpVerifier,
-        private readonly TrustedDeviceService $trustedDeviceService,
     ) {
     }
 
@@ -105,53 +101,6 @@ class TwoFactorAuthenticationApiController extends AbstractController
         $this->assertVerifiedScope($request);
 
         $this->secretStorage->removeUserSecret($userId);
-
-        return new JsonResponse(['status' => 'OK']);
-    }
-
-    #[Route(
-        path: '/customer/{customerId}/status',
-        name: 'api.action.tinect-2fa.customer.status',
-        defaults: [PlatformRequest::ATTRIBUTE_ACL => ['customer:read']],
-        methods: ['GET'],
-    )]
-    public function customerStatus(string $customerId): JsonResponse
-    {
-        $method = $this->customerMethodResolver->resolveForCustomer($customerId);
-
-        return new JsonResponse([
-            'enabled' => $method !== null,
-            'method' => $method,
-            // Enforced e-mail codes are no choice of the customer, so there is nothing to remove.
-            'forced' => $method === CustomerMethodResolver::METHOD_EMAIL && !$this->secretStorage->hasCustomerEmail($customerId),
-            'trustedDevices' => $this->trustedDeviceService->countDevices($customerId),
-        ]);
-    }
-
-    #[Route(
-        path: '/customer/{customerId}/secret',
-        name: 'api.action.tinect-2fa.customer.secret.remove',
-        defaults: [PlatformRequest::ATTRIBUTE_ACL => ['customer:update']],
-        methods: ['DELETE'],
-    )]
-    public function removeCustomerSecret(string $customerId): JsonResponse
-    {
-        $this->secretStorage->removeCustomerSecret($customerId);
-        $this->secretStorage->removeCustomerEmail($customerId);
-        $this->trustedDeviceService->revokeAll($customerId);
-
-        return new JsonResponse(['status' => 'OK']);
-    }
-
-    #[Route(
-        path: '/customer/{customerId}/trusted-devices',
-        name: 'api.action.tinect-2fa.customer.trusted-devices.remove',
-        defaults: [PlatformRequest::ATTRIBUTE_ACL => ['customer:update']],
-        methods: ['DELETE'],
-    )]
-    public function removeCustomerTrustedDevices(string $customerId): JsonResponse
-    {
-        $this->trustedDeviceService->revokeAll($customerId);
 
         return new JsonResponse(['status' => 'OK']);
     }

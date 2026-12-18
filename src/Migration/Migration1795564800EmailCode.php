@@ -8,13 +8,14 @@ use Doctrine\DBAL\Connection;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Migration\MigrationStep;
 use Shopware\Core\Framework\Uuid\Uuid;
-use Tinect\TwoFactorAuth\Service\EmailCodeService;
 
 /**
  * Adds the table that marks customers who chose codes by e-mail, and the mail template those codes are sent with.
  */
 class Migration1795564800EmailCode extends MigrationStep
 {
+    private const MAIL_TEMPLATE_TYPE = 'tinect_2fa_email_code';
+
     public function getCreationTimestamp(): int
     {
         return 1795564800;
@@ -41,14 +42,14 @@ class Migration1795564800EmailCode extends MigrationStep
 
         $typeId = $connection->fetchOne(
             'SELECT `id` FROM `mail_template_type` WHERE `technical_name` = :name',
-            ['name' => EmailCodeService::MAIL_TEMPLATE_TYPE]
+            ['name' => self::MAIL_TEMPLATE_TYPE]
         );
 
         if (!\is_string($typeId)) {
             $typeId = Uuid::randomBytes();
             $connection->insert('mail_template_type', [
                 'id' => $typeId,
-                'technical_name' => EmailCodeService::MAIL_TEMPLATE_TYPE,
+                'technical_name' => self::MAIL_TEMPLATE_TYPE,
                 'available_entities' => json_encode(['customer' => 'customer', 'salesChannel' => 'sales_channel'], \JSON_THROW_ON_ERROR),
                 'created_at' => $now,
             ]);

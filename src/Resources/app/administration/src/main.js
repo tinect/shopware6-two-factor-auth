@@ -5,8 +5,6 @@ import nlNL from './snippet/nl-NL.json';
 import plPL from './snippet/pl-PL.json';
 
 import './api/index';
-// Widgets for the optional FroshAdminDashboard plugin
-import './dashboard';
 Shopware.Component.register(
     'tinect-user-otp',
     () => import('./component/tinect-user-otp')
@@ -30,12 +28,6 @@ if (
         'sw-users-permissions-user-detail',
         () =>
             import('./override/sw-users-permissions/page/sw-users-permissions-user-detail')
-    );
-}
-if (Shopware.Component.getComponentRegistry().has('sw-customer-base-info')) {
-    Shopware.Component.override(
-        'sw-customer-base-info',
-        () => import('./override/sw-customer/component/sw-customer-base-info')
     );
 }
 
